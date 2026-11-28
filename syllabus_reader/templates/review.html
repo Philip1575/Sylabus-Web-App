@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set step = 2 %}
+{% block title %}Review &middot; Syllabus Reader{% endblock %}
+{% block content %}
+<h1>Check what we found</h1>
+<p class="lead">Syllabi are written in many styles, so the reader makes mistakes, especially with grading
+   weights. Edit, add or remove anything, then continue.</p>
+{% for e in errors %}<div class="alert" role="alert">{{ e }}</div>{% endfor %}
+<form id="review-form" action="{{ url_for('web.dashboard') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="payload" id="payload">
+  {% for c in courses %}
+  <article class="card course" data-file="{{ c.file }}">
+    <header class="course-head">
+      <input class="in code" data-f="code" value="{{ c.code }}" placeholder="Course code" aria-label="Course code">
+      <input class="in name" data-f="name" value="{{ c.name }}" placeholder="Course name" aria-label="Course name">
+      <input class="in term" data-f="term" value="{{ c.term }}" placeholder="Term" aria-label="Term">
+    </header>
+    <p class="muted">From {{ c.file }}{% if c.emails %} &middot; {{ c.emails|join(', ') }}{% endif %}</p>
+
+    <h2>Grading weights <span class="badge total" data-total></span></h2>
+    {% if not c.grading_ok %}<p class="hint warn">We could not confidently read the grading breakdown. Please check it against your syllabus.</p>{% endif %}
+    <table class="grid" data-list="grading">
+      <thead><tr><th>Component</th><th>Weight %</th><th></th></tr></thead>
+      <tbody>
+        {% for g in c.grading %}
+        <tr><td><input class="in" data-f="label" value="{{ g.label }}" aria-label="Component"></td>
+            <td><input class="in num" data-f="weight" type="number" min="0" max="100" step="0.5" value="{{ g.weight }}" aria-label="Weight"></td>
+            <td><button type="button" class="x" data-remove aria-label="Remove row">&times;</button></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="btn small" data-add="grading">+ Add component</button>
+
+    <h2>Exams &amp; due dates</h2>
+    <table class="grid" data-list="events">
+      <thead><tr><th>Keep</th><th>Date</th><th>What</th><th>Type</th><th></th></tr></thead>
+      <tbody>
+        {% for e in c.events %}
+        <tr><td><input type="checkbox" data-f="include" {{ 'checked' if e.include }} aria-label="Keep this item"></td>
+            <td><input class="in" data-f="date" type="date" value="{{ e.date }}" aria-label="Date"></td>
+            <td><input class="in wide" data-f="title" value="{{ e.title }}" aria-label="Title"></td>
+            <td><select class="in" data-f="kind" aria-label="Type">
+                  <option value="exam" {{ 'selected' if e.kind == 'exam' }}>Exam</option>
+                  <option value="assignment" {{ 'selected' if e.kind == 'assignment' }}>Assignment</option></select></td>
+            <td><button type="button" class="x" data-remove aria-label="Remove row">&times;</button></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="btn small" data-add="events">+ Add date</button>
+  </article>
+  {% endfor %}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('web.index') }}">Start over</a>
+    <button class="btn primary" type="submit">Looks good &rarr; Dashboard</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Syllabus Reader{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('web.index') }}"><span class="logo">&#128197;</span> Syllabus Reader</a>
+    <nav class="steps" aria-label="Progress">
+      <span class="step {% if step == 1 %}on{% endif %}">1 Upload</span>
+      <span class="step {% if step == 2 %}on{% endif %}">2 Review</span>
+      <span class="step {% if step == 3 %}on{% endif %}">3 Dashboard</span>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Rule-based parsing only: no AI, nothing stored on the server. Your files are read and discarded.</footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
