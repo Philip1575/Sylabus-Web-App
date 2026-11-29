@@ -69,6 +69,7 @@ flask --app wsgi run --debug      # http://127.0.0.1:5000
 
 ```bash
 python -m pytest
+ruff check .        # lint (also runs in CI)
 ```
 
 Tests are offline and build their sample syllabi in memory. GitHub Actions runs them on every push and pull request.
@@ -82,7 +83,7 @@ Tests are offline and build their sample syllabi in memory. GitHub Actions runs 
 
 * Secrets only come from environment variables / `.env`.
 * CSRF protection on every POST (Flask-WTF); Jinja auto-escapes everything shown, including file names and syllabus text.
-* Only `.pdf`/`.docx` accepted, size-limited, file names sanitised, temp files always removed, responses `no-store`.
+* Only `.pdf`/`.docx` accepted (extension and file signature must match), size- and page-limited, file names sanitised, temp files always removed, responses `no-store`.
 * No accounts, database, or cookies: the app is stateless.
 
 ## Known limitations
