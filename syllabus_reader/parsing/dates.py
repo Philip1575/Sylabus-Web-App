@@ -18,6 +18,13 @@ HINT = re.compile(r"(?i)\b(due|exam|midterm|final|quiz|paper|assignment|project|
 EXAM = re.compile(r"(?i)\b(exam|midterm|final exam|final|test)\b")
 TASK = re.compile(r"(?i)\b(due|paper|essay|problem set|quiz|project|homework|presentation|submit|assignment)\b")
 
+# Policy/prose sentences ("If you are too sick to take the makeup exam...") mention exams and dates
+# but are not schedule entries.
+PROSE = re.compile(r"(?i)\b(if you|you (?:will|are|must|may|can)|please|policy|students? (?:who|must|will)|"
+                   r"will be (?:held|dropped|penalized)|ask your|grade of|registrar|conflict)\b")
+MAX_LINE = 160
+LEADING_NOISE = re.compile(r"^(?:\d{1,2}\s+)?(?:Mon|Tues?|Wed|Thur?s?|Fri|Sat|Sun|[MTWRF])\b[.,]?\s+", re.I)
+
 EXAM_KIND, ASSIGNMENT_KIND = "exam", "assignment"
 
 
@@ -40,9 +47,20 @@ def parse_date(raw, year):
     return parsed.date() if parsed else None
 
 
+def is_schedule_line(line):
+    """True for short lines that look like a schedule entry rather than a prose sentence."""
+    return len(line.strip()) <= MAX_LINE and not PROSE.search(line)
+
+
 def _title(line, raw_date):
-    """The line with the matched date removed and tidied, as an event title."""
-    title = re.sub(r"\s+", " ", line.replace(raw_date, " ")).strip(" -–:|,.;()")
+    """The line with the matched date removed and tidied, as an event title.
+
+    Drops a leading week number / weekday column ('11 W EXAM 1' -> 'EXAM 1') and leftover
+    punctuation such as ', ,' where the date used to be.
+    """
+    title = re.sub(r"\s+", " ", line.replace(raw_date, " "))
+    title = re.sub(r"(?:\s*[,;]){2,}", ",", title).strip(" -–:|,.;()")
+    title = LEADING_NOISE.sub("", title).strip(" -–:|,.;()")
     return title[:90] or "Untitled"
 
 
@@ -50,7 +68,7 @@ def extract_events(text, year):
     """Return a sorted list of {'date': 'YYYY-MM-DD', 'title', 'kind'} for dated, relevant lines."""
     seen, events = set(), []
     for line in text.splitlines():
-        kind = classify(line) if HINT.search(line) else None
+        kind = classify(line) if HINT.search(line) and is_schedule_line(line) else None
         if not kind:
             continue
         for m in DATE.finditer(line):

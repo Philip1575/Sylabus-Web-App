@@ -73,3 +73,13 @@ def test_unsupported_and_corrupt_files(tmp_path):
     bad.write_bytes(b"not a pdf")
     with pytest.raises(UnsupportedFileError):
         read_text(bad)
+
+
+def test_prose_sentences_are_not_events():
+    text = "If you are too sick to take the makeup exam on Dec 20, ask your advisor.\nDec 16 Final exam"
+    assert [e["title"] for e in extract_events(text, 2025)] == ["Final exam"]
+
+
+def test_titles_drop_weekday_columns_and_stray_punctuation():
+    events = extract_events("11 W Oct 1 EXAM 1: ERP Systems\nFriday, Dec 13, , Final exam", 2025)
+    assert [e["title"] for e in events] == ["EXAM 1: ERP Systems", "Friday, Final exam"]
