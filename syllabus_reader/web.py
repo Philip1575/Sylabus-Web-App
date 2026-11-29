@@ -13,7 +13,8 @@ from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, render_template, request
 from werkzeug.utils import secure_filename
 
-from .calendar_export import FILES, build_ics
+from .calendar_export import FILES, REMINDER_CHOICES, build_ics
+from .insights import crunch_weeks
 from .models import PayloadError, flatten_events, parse_payload
 from .parsing import SUPPORTED_SUFFIXES, UnsupportedFileError, analyze
 
@@ -97,8 +98,9 @@ def dashboard():
         payload = parse_payload(request.form.get("payload"))
     except PayloadError as exc:
         return render_template("index.html", errors=[str(exc)]), 400
-    return render_template("dashboard.html", payload=payload, events=flatten_events(payload),
-                           files=FILES)
+    events = flatten_events(payload)
+    return render_template("dashboard.html", payload=payload, events=events, files=FILES,
+                           busy_weeks=crunch_weeks(events), reminders=REMINDER_CHOICES)
 
 
 @bp.post("/download/<kind>.ics")
@@ -110,7 +112,11 @@ def download(kind):
         payload = parse_payload(request.form.get("payload"))
     except PayloadError:
         abort(400)
-    filename, data = build_ics(payload, kind)
+    try:
+        reminder = int(request.form.get("reminder", 0))
+    except ValueError:
+        reminder = 0
+    filename, data = build_ics(payload, kind, reminder if reminder in REMINDER_CHOICES else 0)
     return Response(data, mimetype="text/calendar",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -119,6 +125,13 @@ def download(kind):
 def month_name(iso):
     """'2026-09-14' -> 'September 2026'."""
     return datetime.date.fromisoformat(iso).strftime("%B %Y")
+
+
+@bp.app_template_filter("week_range")
+def week_range(start):
+    """date -> 'Oct 19 – Oct 25' (pass the week's Monday)."""
+    end = start + datetime.timedelta(days=6)
+    return f"{start:%b} {start.day} \u2013 {end:%b} {end.day}"
 
 
 @bp.app_template_filter("short_date")

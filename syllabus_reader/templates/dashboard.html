@@ -14,17 +14,36 @@
 <section class="card exports">
   <h2>Add to Google Calendar</h2>
   <p class="muted">Download a file, then in Google Calendar choose <i>Settings &rarr; Import &amp; export</i>.</p>
+  <label class="remind">Remind me
+    <select class="in" id="reminder" aria-label="Reminder">
+      <option value="0">no reminder</option>
+      {% for d in reminders if d %}<option value="{{ d }}" {{ 'selected' if d == 1 }}>{{ d }} day{{ 's' if d > 1 }} before</option>{% endfor %}
+    </select></label>
   <div class="export-row">
     {% for kind, (fname, title) in files.items() %}
     <form action="{{ url_for('web.download', kind=kind) }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="payload" value='{{ payload|tojson }}'>
+      <input type="hidden" name="reminder" value="1" data-reminder>
       <button class="btn {{ 'primary' if kind == 'exam' }}" type="submit">&#11015; {{ title }}
         <small>{{ n_exam if kind == 'exam' else n_asg }} events{{ ' · optional' if kind == 'assignment' }}</small></button>
     </form>
     {% endfor %}
   </div>
 </section>
+
+{% if busy_weeks %}
+<section class="card heads-up">
+  <h2>Heads up: busy weeks</h2>
+  <p class="muted">Weeks with 3+ deadlines, or 2+ exams, across all your courses.</p>
+  <ul>
+    {% for w in busy_weeks[:4] %}
+    <li><b>{{ w.start|week_range }}</b> &middot; {{ w.count }} items{% if w.exams %}, {{ w.exams }} exam{{ 's' if w.exams > 1 }}{% endif %}
+        <span class="muted">({{ w['items']|map(attribute='course')|unique|join(', ') }})</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 <section class="card">
   <div class="filters" role="group" aria-label="Filter">

@@ -11,7 +11,7 @@ https://claude.ai/code/session_01KsMxQtFXHXr9To9951qvvC
 import datetime
 import hashlib
 
-from icalendar import Calendar, Event
+from icalendar import Alarm, Calendar, Event
 
 from .models import DAY_CODES, flatten_events
 
@@ -42,8 +42,24 @@ def _meeting_event(course, meeting):
     return event
 
 
-def build_ics(payload, kind):
-    """Return (filename, bytes) of an .ics calendar holding the included events of `kind`."""
+REMINDER_CHOICES = (0, 1, 3, 7)  # days before; 0 = no reminder
+ALARM_HOUR = 9  # all-day events start at 00:00, so alarms are set to 9 AM on the reminder day
+
+
+def _add_alarm(event, days_before):
+    """Attach a display reminder `days_before` days ahead at 9 AM (relative to the all-day start)."""
+    alarm = Alarm()
+    alarm.add("action", "DISPLAY")
+    alarm.add("description", event["summary"])
+    alarm.add("trigger", -datetime.timedelta(days=days_before) + datetime.timedelta(hours=ALARM_HOUR))
+    event.add_component(alarm)
+
+
+def build_ics(payload, kind, reminder_days=0):
+    """Return (filename, bytes) of an .ics calendar holding the included events of `kind`.
+
+    `reminder_days` (one of REMINDER_CHOICES) adds a reminder that many days before each due date/exam.
+    """
     filename, title = FILES[kind]
     cal = Calendar()
     cal.add("prodid", "-//Syllabus Reader//EN")
@@ -64,5 +80,7 @@ def build_ics(payload, kind):
         event.add("dtstamp", datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc))
         digest = hashlib.sha1(f"{item['course']}|{item['date']}|{item['title']}".encode()).hexdigest()[:16]
         event.add("uid", f"{digest}@syllabus-reader")
+        if reminder_days in REMINDER_CHOICES and reminder_days:
+            _add_alarm(event, reminder_days)
         cal.add_component(event)
     return filename, cal.to_ical()
