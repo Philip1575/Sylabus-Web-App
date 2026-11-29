@@ -10,7 +10,7 @@
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="{{ url_for('web.index') }}"><span class="logo">&#128197;</span> Syllabus Reader</a>
+    <a class="brand" href="{{ url_for('web.index') }}"><span class="logo" aria-hidden="true">S</span> Syllabus Reader</a>
     <nav class="steps" aria-label="Progress">
       <span class="step {% if step == 1 %}on{% endif %}">1 Upload</span>
       <span class="step {% if step == 2 %}on{% endif %}">2 Review</span>

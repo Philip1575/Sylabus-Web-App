@@ -2,9 +2,17 @@
 {% set step = 1 %}
 {% block content %}
 <section class="hero">
-  <h1>Turn your syllabi into one calendar.</h1>
-  <p>Drop in your course syllabi. We pull out exams and due dates, and give you a dashboard plus
-     calendar files for Google Calendar.</p>
+  <div>
+    <h1>Turn your syllabi into <em>one calendar.</em></h1>
+    <p>Drop in your course syllabi. We pull out exams and due dates, and give you a dashboard plus
+       calendar files for Google Calendar. No AI, no account, nothing stored.</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-head"><span>This semester</span><span>3 items</span></div>
+    <div class="mock-row"><div class="mock-day"><b>30</b><span>Sep</span></div><i></i><div><b>Midterm 1</b><br><small class="muted">FINC 2101</small></div></div>
+    <div class="mock-row"><div class="mock-day"><b>14</b><span>Oct</span></div><i class="a"></i><div><b>Problem set 3 due</b><br><small class="muted">OPAN 2101</small></div></div>
+    <div class="mock-row"><div class="mock-day"><b>16</b><span>Dec</span></div><i></i><div><b>Final exam</b><br><small class="muted">ACCT 2101</small></div></div>
+  </div>
 </section>
 {% for e in errors or [] %}<div class="alert" role="alert">{{ e }}</div>{% endfor %}
 <form id="upload-form" action="{{ url_for('web.review') }}" method="post" enctype="multipart/form-data">
