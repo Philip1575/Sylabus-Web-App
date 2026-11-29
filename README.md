@@ -6,7 +6,8 @@ Drag and drop your course syllabi (PDF or Word) and get:
 2. **Two separate `.ics` files** you can import into Google Calendar:
    * *Class dates and exams*
    * *Assignments* (optional: skip it if you don't want the clutter)
-3. **A review screen** where you can correct anything the reader got wrong. Grading weights in particular
+3. **Busy-week warnings** on the dashboard: weeks with 3+ deadlines or 2+ exams across all courses.
+4. **A review screen** where you can correct anything the reader got wrong. Grading weights in particular
    are only detected correctly for roughly 40% of syllabi, so fixing them is part of the flow.
 
 There is **no AI** in the parsing: it is plain Python (`pdfplumber`, `python-docx`, regular expressions and
@@ -33,6 +34,7 @@ upload -> /review  (parse each file, show editable results)
 | `syllabus_reader/parsing/meetings.py` | weekly class meeting days and times |
 | `syllabus_reader/models.py` | validates the data the review form sends back |
 | `syllabus_reader/calendar_export.py` | builds the two `.ics` files |
+| `syllabus_reader/insights.py` | busy-week detection for the dashboard |
 | `syllabus_reader/web.py` | Flask routes |
 
 ## Setup
@@ -90,7 +92,7 @@ Tests are offline and build their sample syllabi in memory. GitHub Actions runs 
 
 * Syllabi are free-form, so lines like "the exam on ___ will..." can produce noisy events. Delete them on the review screen.
 * Scanned (image-only) PDFs have no text to read.
-* Due dates and exams are all-day events. Weekly class meetings are detected for roughly half of syllabi, and semester start/end dates are rough defaults you can edit on the review screen.
+* Due dates and exams are all-day events (optional reminders 1, 3 or 7 days ahead at 9 AM). Weekly class meetings are detected for roughly half of syllabi, and semester start/end dates are rough defaults you can edit on the review screen.
 
 ## Credits and AI use
 

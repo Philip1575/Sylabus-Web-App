@@ -97,6 +97,16 @@
     });
   }
 
+  // ---- Dashboard reminder choice is copied into each download form ----------------------------
+  var reminder = document.getElementById("reminder");
+  if (reminder) {
+    var sync = function () {
+      document.querySelectorAll("[data-reminder]").forEach(function (i) { i.value = reminder.value; });
+    };
+    reminder.addEventListener("change", sync);
+    sync();
+  }
+
   // ---- Dashboard filters -------------------------------------------------------------------
   document.querySelectorAll(".chip").forEach(function (chip) {
     chip.addEventListener("click", function () {
