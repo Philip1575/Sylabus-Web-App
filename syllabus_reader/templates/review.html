@@ -32,6 +32,19 @@
     </table>
     <button type="button" class="btn small" data-add="grading">+ Add component</button>
 
+    {% set m = c.meeting %}
+    <h2>Weekly class meeting</h2>
+    <p class="muted">Goes in the class dates file as a repeating event. Untick all days to skip it.</p>
+    <div class="meeting" data-meeting>
+      {% for code, label in [('MO','Mon'),('TU','Tue'),('WE','Wed'),('TH','Thu'),('FR','Fri'),('SA','Sat'),('SU','Sun')] %}
+      <label class="day"><input type="checkbox" data-day="{{ code }}" {{ 'checked' if code in m.days }}> {{ label }}</label>
+      {% endfor %}
+      <label>from <input class="in" type="time" data-m="start" value="{{ m.start }}"></label>
+      <label>to <input class="in" type="time" data-m="end" value="{{ m.end }}"></label>
+      <label>first day <input class="in" type="date" data-m="first" value="{{ m.first }}"></label>
+      <label>last day <input class="in" type="date" data-m="last" value="{{ m.last }}"></label>
+    </div>
+
     <h2>Exams &amp; due dates</h2>
     <table class="grid" data-list="events">
       <thead><tr><th>Keep</th><th>Date</th><th>What</th><th>Type</th><th></th></tr></thead>

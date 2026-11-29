@@ -1,6 +1,6 @@
 """Build the two Google-Calendar-importable .ics files.
 
-* class dates/exams file: events of kind 'exam'
+* class dates/exams file: weekly class meetings (recurring) plus events of kind 'exam'
 * assignments file (optional for the user): events of kind 'assignment'
 
 All events are all-day. UIDs are deterministic so re-importing updates instead of duplicating.
@@ -13,12 +13,33 @@ import hashlib
 
 from icalendar import Calendar, Event
 
-from .models import flatten_events
+from .models import DAY_CODES, flatten_events
 
 FILES = {
     "exam": ("class_dates_and_exams.ics", "Class dates and exams"),
     "assignment": ("assignments.ics", "Assignments"),
 }
+
+
+def _meeting_event(course, meeting):
+    """A weekly recurring (floating-time) event for a course's class meetings."""
+    first = datetime.date.fromisoformat(meeting["first"])
+    wanted = {DAY_CODES.index(d) for d in meeting["days"]}
+    while first.weekday() not in wanted:  # DTSTART must itself be a meeting day
+        first += datetime.timedelta(days=1)
+    start = datetime.time.fromisoformat(meeting["start"])
+    end = datetime.time.fromisoformat(meeting["end"])
+    last = datetime.date.fromisoformat(meeting["last"])
+    event = Event()
+    event.add("summary", f"{course['label']}: Class")
+    event.add("dtstart", datetime.datetime.combine(first, start))
+    event.add("dtend", datetime.datetime.combine(first, end))
+    event.add("dtstamp", datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc))
+    event.add("rrule", {"freq": "weekly", "byday": meeting["days"],
+                        "until": datetime.datetime.combine(last, end)})
+    digest = hashlib.sha1(f"{course['label']}|class|{meeting['first']}|{meeting['days']}".encode()).hexdigest()[:16]
+    event.add("uid", f"{digest}@syllabus-reader")
+    return event
 
 
 def build_ics(payload, kind):
@@ -28,6 +49,10 @@ def build_ics(payload, kind):
     cal.add("prodid", "-//Syllabus Reader//EN")
     cal.add("version", "2.0")
     cal.add("x-wr-calname", title)
+    if kind == "exam":  # the class-dates file also carries the weekly class meetings
+        for course in payload["courses"]:
+            if course["meeting"]:
+                cal.add_component(_meeting_event(course, course["meeting"]))
     for item in flatten_events(payload):
         if item["kind"] != kind:
             continue
