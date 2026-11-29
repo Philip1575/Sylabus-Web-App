@@ -26,7 +26,8 @@ def test_quiet_semester_has_no_busy_weeks():
     assert crunch_weeks([ev("2026-10-01"), ev("2026-10-20")]) == []
 
 
-PAYLOAD = json.dumps({"courses": [{"code": "A 1", "events": [{"date": "2026-10-20", "title": "Midterm", "kind": "exam"}]}]})
+MIDTERM = {"date": "2026-10-20", "title": "Midterm", "kind": "exam"}
+PAYLOAD = json.dumps({"courses": [{"code": "A 1", "events": [MIDTERM]}]})
 
 
 def test_reminder_adds_alarm():
