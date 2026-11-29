@@ -17,9 +17,20 @@
   <ul id="file-list" class="file-list" aria-live="polite"></ul>
   <button id="upload-btn" class="btn primary" type="submit" disabled>Read my syllabi</button>
 </form>
+<form class="demo" action="{{ url_for('web.demo') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="linkbtn" type="submit">No syllabus handy? Try a sample &rarr;</button>
+</form>
 <section class="how">
   <div><b>1. Upload</b><p>Any mix of PDF and Word syllabi.</p></div>
   <div><b>2. Review</b><p>Grading weights are tricky to detect, so you can fix anything we got wrong.</p></div>
   <div><b>3. Export</b><p>Two calendar files: class dates &amp; exams, and (optionally) assignments.</p></div>
+</section>
+<section class="card faq">
+  <h2>Questions</h2>
+  <details><summary>Is my syllabus stored?</summary><p>No. The file is read from a temporary copy that is deleted immediately. The app has no database and no accounts.</p></details>
+  <details><summary>Does it use AI?</summary><p>No. It uses fixed rules (text extraction, patterns and date parsing), so results are predictable and you can correct them on the review screen.</p></details>
+  <details><summary>How do I get the dates into Google Calendar?</summary><p>Download a calendar file from the dashboard, then in Google Calendar open <i>Settings &rarr; Import &amp; export</i> and import it.</p></details>
+  <details><summary>Why can't it read my file?</summary><p>Scanned (image-only) PDFs have no text to read. Export a text-based PDF or use the Word version.</p></details>
 </section>
 {% endblock %}

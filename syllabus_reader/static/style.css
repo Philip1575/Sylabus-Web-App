@@ -43,3 +43,7 @@ h2{font-size:1.05rem;margin:18px 0 6px}.muted{color:var(--muted);margin:.2em 0}
 .bar{display:grid;grid-template-columns:minmax(90px,200px) 1fr 52px;gap:8px;align-items:center;margin:4px 0}.track{background:var(--line);border-radius:99px;height:10px}.track i{display:block;height:100%;border-radius:99px;background:var(--brand)}
 .bar b{text-align:right}
 @media (max-width:600px){.item{grid-template-columns:1fr 1fr}.item .title{grid-column:1/-1}}
+.demo{text-align:center;margin-top:10px}.linkbtn{background:none;border:0;color:var(--brand);font:inherit;cursor:pointer;text-decoration:underline}
+.faq summary{cursor:pointer;font-weight:600;padding:6px 0}.faq p{margin:0 0 8px;color:var(--muted)}
+.btn:focus-visible,.chip:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.course{overflow-x:auto}

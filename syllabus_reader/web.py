@@ -19,6 +19,7 @@ from .parsing import SUPPORTED_SUFFIXES, UnsupportedFileError, analyze
 
 bp = Blueprint("web", __name__)
 MAX_FILES = 10
+SAMPLE_SYLLABUS = Path(__file__).parent / "samples" / "sample-syllabus.docx"
 
 
 def parse_upload(storage):
@@ -45,6 +46,25 @@ def parse_upload(storage):
 def index():
     """Landing page with the drag-and-drop uploader."""
     return render_template("index.html")
+
+
+@bp.post("/demo")
+def demo():
+    """Review screen for a built-in sample syllabus, so visitors can try the app without a file."""
+    course = analyze(SAMPLE_SYLLABUS, display_name="sample-syllabus.docx")
+    return render_template("review.html", courses=[course], errors=[])
+
+
+@bp.app_errorhandler(413)
+def too_large(_error):
+    """Friendly message when the whole upload exceeds MAX_CONTENT_LENGTH."""
+    return render_template("index.html", errors=["That upload is too large. Try fewer or smaller files."]), 413
+
+
+@bp.app_errorhandler(404)
+def not_found(_error):
+    """Friendly 404 page."""
+    return render_template("404.html"), 404
 
 
 @bp.get("/healthz")
