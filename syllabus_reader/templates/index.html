@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set step = 1 %}
+{% block content %}
+<section class="hero">
+  <h1>Turn your syllabi into one calendar.</h1>
+  <p>Drop in your course syllabi. We pull out exams and due dates, and give you a dashboard plus
+     calendar files for Google Calendar.</p>
+</section>
+{% for e in errors or [] %}<div class="alert" role="alert">{{ e }}</div>{% endfor %}
+<form id="upload-form" action="{{ url_for('web.review') }}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label id="dropzone" class="dropzone" for="file-input" tabindex="0">
+    <strong>Drag &amp; drop syllabi here</strong>
+    <span>or click to browse &middot; PDF or DOCX &middot; up to 10 files</span>
+    <input id="file-input" type="file" name="syllabi" accept=".pdf,.docx" multiple required>
+  </label>
+  <ul id="file-list" class="file-list" aria-live="polite"></ul>
+  <button id="upload-btn" class="btn primary" type="submit" disabled>Read my syllabi</button>
+</form>
+<section class="how">
+  <div><b>1. Upload</b><p>Any mix of PDF and Word syllabi.</p></div>
+  <div><b>2. Review</b><p>Grading weights are tricky to detect, so you can fix anything we got wrong.</p></div>
+  <div><b>3. Export</b><p>Two calendar files: class dates &amp; exams, and (optionally) assignments.</p></div>
+</section>
+{% endblock %}

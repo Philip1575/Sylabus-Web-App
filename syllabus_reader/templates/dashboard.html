@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set step = 3 %}
+{% block title %}Dashboard &middot; Syllabus Reader{% endblock %}
+{% block content %}
+{% set n_exam = events|selectattr('kind', 'equalto', 'exam')|list|length %}
+{% set n_asg = events|selectattr('kind', 'equalto', 'assignment')|list|length %}
+<h1>Your semester at a glance</h1>
+<section class="stats">
+  <div class="stat"><b>{{ payload.courses|length }}</b><span>courses</span></div>
+  <div class="stat"><b>{{ n_exam }}</b><span>exams</span></div>
+  <div class="stat"><b>{{ n_asg }}</b><span>assignments</span></div>
+</section>
+
+<section class="card exports">
+  <h2>Add to Google Calendar</h2>
+  <p class="muted">Download a file, then in Google Calendar choose <i>Settings &rarr; Import &amp; export</i>.</p>
+  <div class="export-row">
+    {% for kind, (fname, title) in files.items() %}
+    <form action="{{ url_for('web.download', kind=kind) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="payload" value='{{ payload|tojson }}'>
+      <button class="btn {{ 'primary' if kind == 'exam' }}" type="submit">&#11015; {{ title }}
+        <small>{{ n_exam if kind == 'exam' else n_asg }} events{{ ' · optional' if kind == 'assignment' }}</small></button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="filters" role="group" aria-label="Filter">
+    <button class="chip on" data-filter="all">All</button>
+    <button class="chip" data-filter="exam">Exams</button>
+    <button class="chip" data-filter="assignment">Assignments</button>
+  </div>
+  {% if not events %}<p class="muted">No dated items. Go back and add some on the review screen.</p>{% endif %}
+  {% set ns = namespace(month='') %}
+  <ul class="timeline">
+  {% for e in events %}
+    {% set month = e.date[:7] %}
+    {% if month != ns.month %}{% set ns.month = month %}<li class="month">{{ e.date|month_name }}</li>{% endif %}
+    <li class="item {{ e.kind }}" data-kind="{{ e.kind }}">
+      <span class="date">{{ e.date|short_date }}</span>
+      <span class="tag {{ e.kind }}">{{ e.kind }}</span>
+      <span class="course-label">{{ e.course }}</span>
+      <span class="title">{{ e.title }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+
+<section class="grades">
+  {% for c in payload.courses if c.grading %}
+  <article class="card">
+    <h2>{{ c.label }} grading</h2>
+    {% for g in c.grading %}
+    <div class="bar"><span>{{ g.label }}</span><div class="track"><i style="width: {{ [g.weight, 100]|min }}%"></i></div><b>{{ '%g'|format(g.weight) }}%</b></div>
+    {% endfor %}
+  </article>
+  {% endfor %}
+</section>
+<div class="actions"><a class="btn" href="{{ url_for('web.index') }}">Read more syllabi</a></div>
+{% endblock %}
