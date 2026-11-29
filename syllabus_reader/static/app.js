@@ -65,6 +65,12 @@
     form.addEventListener("input", function (e) { updateTotal(e.target.closest(".course")); });
     form.querySelectorAll(".course").forEach(updateTotal);
 
+    var meetingOf = function (c) {
+      var box = c.querySelector("[data-meeting]"), m = { days: [] };
+      box.querySelectorAll("[data-day]").forEach(function (d) { if (d.checked) m.days.push(d.getAttribute("data-day")); });
+      box.querySelectorAll("[data-m]").forEach(function (i) { m[i.getAttribute("data-m")] = i.value; });
+      return m;
+    };
     form.addEventListener("submit", function () {
       var courses = [];
       form.querySelectorAll(".course").forEach(function (c) {
@@ -82,6 +88,7 @@
           code: field(c.querySelector(".course-head"), "code").value,
           name: field(c.querySelector(".course-head"), "name").value,
           term: field(c.querySelector(".course-head"), "term").value,
+          meeting: meetingOf(c),
           grading: rows("grading", ["label", "weight"]),
           events: rows("events", ["include", "date", "title", "kind"])
         });

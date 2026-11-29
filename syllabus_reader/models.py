@@ -40,6 +40,34 @@ def _grade(raw):
     return {"label": label, "weight": round(weight, 2)} if label and 0 <= weight <= 100 else None
 
 
+DAY_CODES = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
+
+
+def _clock(value):
+    try:
+        return datetime.time.fromisoformat(_text(value, 5)).strftime("%H:%M")
+    except ValueError:
+        return ""
+
+
+def _day(value):
+    try:
+        return datetime.date.fromisoformat(_text(value, 10)).isoformat()
+    except ValueError:
+        return ""
+
+
+def _meeting(raw):
+    """A weekly meeting is only kept when days, times and a date range are all valid."""
+    raw = raw if isinstance(raw, dict) else {}
+    days = [d for d in DAY_CODES if d in (raw.get("days") or [])] if isinstance(raw.get("days"), list) else []
+    meeting = {"days": days, "start": _clock(raw.get("start")), "end": _clock(raw.get("end")),
+               "first": _day(raw.get("first")), "last": _day(raw.get("last"))}
+    valid = (days and meeting["start"] and meeting["end"] and meeting["start"] < meeting["end"]
+             and meeting["first"] and meeting["last"] and meeting["first"] <= meeting["last"])
+    return meeting if valid else None
+
+
 def _items(raw_list, convert, limit):
     """Convert up to `limit` dict items, dropping invalid ones; non-lists give []."""
     if not _all_dicts(raw_list):
@@ -57,6 +85,7 @@ def _course(raw):
     grading = _items(raw.get("grading"), _grade, MAX_GRADES)
     return {"code": code, "name": _text(raw.get("name")), "term": _text(raw.get("term"), 20),
             "label": code or _text(raw.get("name")) or "Course", "grading": grading, "events": events,
+            "meeting": _meeting(raw.get("meeting")),
             "grading_total": round(sum(g["weight"] for g in grading), 2)}
 
 

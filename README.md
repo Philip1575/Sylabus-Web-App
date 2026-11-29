@@ -30,6 +30,7 @@ upload -> /review  (parse each file, show editable results)
 | `syllabus_reader/parsing/course.py` | course code, term, emails |
 | `syllabus_reader/parsing/grading.py` | grading weights (several strategies, picks the one closest to 100%) |
 | `syllabus_reader/parsing/dates.py` | dated exams and assignments |
+| `syllabus_reader/parsing/meetings.py` | weekly class meeting days and times |
 | `syllabus_reader/models.py` | validates the data the review form sends back |
 | `syllabus_reader/calendar_export.py` | builds the two `.ics` files |
 | `syllabus_reader/web.py` | Flask routes |
@@ -88,7 +89,7 @@ Tests are offline and build their sample syllabi in memory. GitHub Actions runs 
 
 * Syllabi are free-form, so lines like "the exam on ___ will..." can produce noisy events. Delete them on the review screen.
 * Scanned (image-only) PDFs have no text to read.
-* All events are all-day; class meeting times are not extracted yet.
+* Due dates and exams are all-day events. Weekly class meetings are detected for roughly half of syllabi, and semester start/end dates are rough defaults you can edit on the review screen.
 
 ## Credits and AI use
 
