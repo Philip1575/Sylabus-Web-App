@@ -11,6 +11,14 @@ import docx
 import pdfplumber
 
 SUPPORTED_SUFFIXES = {".pdf", ".docx"}
+MAX_PDF_PAGES = 80  # syllabi are short; capping pages bounds the work a hostile file can cause
+MAGIC = {".pdf": b"%PDF", ".docx": b"PK"}  # DOCX is a zip archive
+
+
+def looks_like(path, suffix):
+    """True when the file's first bytes match its extension (don't trust the name alone)."""
+    with open(path, "rb") as handle:
+        return handle.read(4).startswith(MAGIC[suffix])
 
 
 class UnsupportedFileError(ValueError):
@@ -23,6 +31,8 @@ def read_text(path):
     suffix = path.suffix.lower()
     if suffix not in SUPPORTED_SUFFIXES:
         raise UnsupportedFileError(f"Unsupported file type: {suffix or 'none'}")
+    if not looks_like(path, suffix):
+        raise UnsupportedFileError(f"{path.name} is not a real {suffix[1:].upper()} file")
     try:
         return _read_pdf(path) if suffix == ".pdf" else _read_docx(path)
     except UnsupportedFileError:
@@ -33,7 +43,7 @@ def read_text(path):
 
 def _read_pdf(path):
     with pdfplumber.open(path) as pdf:
-        return "\n".join((page.extract_text() or "") for page in pdf.pages)
+        return "\n".join((page.extract_text() or "") for page in pdf.pages[:MAX_PDF_PAGES])
 
 
 def _read_docx(path):

@@ -16,7 +16,8 @@ def analyze(path, display_name=None):
     """Parse one syllabus file into the course dict used by the review screen.
 
     Returns {'file', 'code', 'name', 'term', 'emails', 'grading': [{'label','weight'}],
-    'grading_ok', 'grading_method', 'meeting': {'days','start','end','first','last'}, 'events': [{'date','title','kind','include'}]}.
+    'grading_ok', 'grading_method', 'meeting': {'days','start','end','first','last'},
+    'events': [{'date','title','kind','include'}]}.
     """
     name = display_name or Path(path).name
     text = read_text(path)
