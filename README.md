@@ -134,5 +134,5 @@ and add an environment variable `SECRET_KEY` set to a long random string.
 
 ## Credits and AI use
 
-Built by Philip and Eddie with assistance from Claude Code (Anthropic). As the course requires, AI-assisted files cite
+Built by Philip Szczechowicz with assistance from Claude Code (Anthropic). As the course requires, AI-assisted files cite
 the session in a comment at the top of the file.
