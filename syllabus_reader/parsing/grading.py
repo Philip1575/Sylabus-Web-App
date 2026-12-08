@@ -16,7 +16,7 @@ import pdfplumber
 STOP = re.compile(r"(?i)\b(attempts?|earn|prior|penalized|grade of|at least|score|receive)\b")
 LINE_GRADE = re.compile(
     r"^[\s•▪\-\*]*([A-Za-z][A-Za-z &/,'()\-]{2,60}?)\s*[:\-–.… ,]*\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%", re.M)
-INLINE = re.compile(r"(?<![\d\-–/])([A-Z0-9][A-Za-z0-9/&',?* \-]{2,60}?)\s*[:\-–(]?\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%")
+INLINE = re.compile(r"(?<![\d\-–/])([A-Z0-9](?:[A-Za-z0-9/&',?* \-]|(?<=\d):(?=\d)){2,60}?)\s*[:\-–(]?\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%")
 SECTION = re.compile(
     r"(?im)^\s*(?:\d+[.)]\s*)?(grading|grade (?:breakdown|distribution|components?|weights?)|"
     r"evaluation|assessment|course requirements|requirements and grading|grading policy|"
@@ -66,7 +66,7 @@ def clean_rows(rows):
                 or (len(label) > 18 and " " not in label and "/" not in label)):
             continue
         seen.add(key)
-        out.append((label.strip(" ,"), weight))
+        out.append((re.sub(r"(?i)\s+due\b.*$", "", label).strip(" ,") or label.strip(" ,"), weight))
     return out
 
 
