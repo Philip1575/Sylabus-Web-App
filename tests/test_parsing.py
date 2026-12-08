@@ -108,3 +108,9 @@ def test_grading_from_points_that_total_100():
 def test_date_wrapped_onto_next_line_is_attached():
     events = extract_events("Reflection paper is due\nWednesday, November 6th.\nOther text", 2024)
     assert [(e["date"], e["kind"]) for e in events] == [("2024-11-06", "assignment")]
+
+
+def test_grading_label_with_deadline_time_is_trimmed():
+    text = "Grading\nQuiz 50%\nFilm Proposal due May 1 st at 11:59pm (50%)"
+    rows, _, ok = extract_grading(text)
+    assert ok and [label for label, _ in rows] == ["Quiz", "Film Proposal"]
