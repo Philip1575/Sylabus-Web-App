@@ -83,3 +83,23 @@ def test_prose_sentences_are_not_events():
 def test_titles_drop_weekday_columns_and_stray_punctuation():
     events = extract_events("11 W Oct 1 EXAM 1: ERP Systems\nFriday, Dec 13, , Final exam", 2025)
     assert [e["title"] for e in events] == ["EXAM 1: ERP Systems", "Friday, Final exam"]
+
+
+def test_grading_labels_with_slashes_digits_and_question_marks():
+    text = ("Grading\nPresence/Preparation/Participation 20%\n4 Reflective Activities: 20%\n"
+            "Income Student at Georgetown?: 60%")
+    rows, _, ok = extract_grading(text)
+    assert ok and [label for label, _ in rows][:2] == ["Presence/Preparation/Participation", "4 Reflective Activities"]
+
+
+def test_grading_ignores_deadline_times_and_grade_scales():
+    text = "Grading\nQuizzes 50%\nProject 50%\nDue by 11:59pm 25%\n100 94% 87"
+    rows, _, ok = extract_grading(text)
+    assert ok and {label for label, _ in rows} == {"Quizzes", "Project"}
+
+
+def test_grading_from_points_that_total_100():
+    text = ("Grade breakdown\nReading Responses 46 points\nEngagement 8 points\nMidterm 20 points\n"
+            "Final Project 26 points")
+    rows, method, ok = extract_grading(text)
+    assert ok and method == "points-100" and sum(w for _, w in rows) == 100

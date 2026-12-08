@@ -47,3 +47,12 @@ def test_invalid_meeting_is_dropped(bad):
 
 def test_assignments_file_has_no_meetings():
     assert b"RRULE" not in build_ics(parse_payload(make_payload()), "assignment")[1]
+
+
+def test_meeting_pm_inferred_for_start_time():
+    assert extract_meeting("Tuesday/Thursday,11:00-12:15pm|Classroom: Maguire")["start"] == "11:00"
+
+
+def test_meeting_letter_codes_without_meridiem():
+    got = extract_meeting("Class: MW, 5:00-6:15, Rm. 155")
+    assert got == {"days": ["MO", "WE"], "start": "17:00", "end": "18:15"}
