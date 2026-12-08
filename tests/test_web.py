@@ -53,3 +53,13 @@ def test_dashboard_and_downloads(client):
 def test_csrf_enforced_by_default():
     app = create_app({"TESTING": True})
     assert app.test_client().post("/dashboard", data={"payload": "{}"}).status_code == 400
+
+
+def test_review_explains_when_no_dates_found(client):
+    import docx
+    buffer = io.BytesIO()
+    document = docx.Document()
+    document.add_paragraph("ABCD 1000 Intro, Fall 2025. See Canvas for everything.")
+    document.save(buffer)
+    html = upload(client, "empty.docx", buffer.getvalue()).get_data(as_text=True)
+    assert "No exam or due dates were found" in html
