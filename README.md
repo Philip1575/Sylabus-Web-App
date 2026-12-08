@@ -20,6 +20,12 @@ Course project for OPAN 3244 (Georgetown, Fall 2026). Investigation notebook:
 [`investigation/Syllabus_Reader_Investigation.ipynb`](investigation/Syllabus_Reader_Investigation.ipynb).
 Architecture: [`docs/code-floor-plan.png`](docs/code-floor-plan.png).
 
+## Screenshots
+
+| Upload | Review | Dashboard |
+|---|---|---|
+| ![Upload](docs/screenshots/landing.png) | ![Review](docs/screenshots/review.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
 ## How it works
 
 ```

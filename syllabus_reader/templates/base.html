@@ -9,15 +9,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="{{ url_for('web.index') }}"><span class="logo" aria-hidden="true">S</span> Syllabus Reader</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="top-in">
+    <a class="brand" href="{{ url_for('web.index') }}"><span class="logo" aria-hidden="true">S</span><span>Syllabus Reader</span></a>
     <nav class="steps" aria-label="Progress">
-      <span class="step {% if step == 1 %}on{% endif %}">1 Upload</span>
-      <span class="step {% if step == 2 %}on{% endif %}">2 Review</span>
-      <span class="step {% if step == 3 %}on{% endif %}">3 Dashboard</span>
+      <span class="step {% if step == 1 %}on{% endif %}"{% if step == 1 %} aria-current="step"{% endif %}>1 Upload</span>
+      <span class="step {% if step == 2 %}on{% endif %}"{% if step == 2 %} aria-current="step"{% endif %}>2 Review</span>
+      <span class="step {% if step == 3 %}on{% endif %}"{% if step == 3 %} aria-current="step"{% endif %}>3 Dashboard</span>
     </nav>
-  </header>
-  <main>{% block content %}{% endblock %}</main>
+  </div></header>
+  <main id="main">{% block content %}{% endblock %}</main>
   <footer>Rule-based parsing only: no AI, nothing stored on the server. Your files are read and discarded.</footer>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
