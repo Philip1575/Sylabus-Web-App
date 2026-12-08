@@ -16,7 +16,7 @@ import pdfplumber
 STOP = re.compile(r"(?i)\b(attempts?|earn|prior|penalized|grade of|at least|score|receive)\b")
 LINE_GRADE = re.compile(
     r"^[\s•▪\-\*]*([A-Za-z][A-Za-z &/,'()\-]{2,60}?)\s*[:\-–.… ,]*\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%", re.M)
-INLINE = re.compile(r"(?<![\d\-–/])([A-Z][A-Za-z/&' \-]{2,40}?)\s*[:\-–(]?\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%")
+INLINE = re.compile(r"(?<![\d\-–/])([A-Z0-9][A-Za-z0-9/&',?* \-]{2,60}?)\s*[:\-–(]?\s*(\d{1,3}(?:\.\d+)?)(\s*½)?\s*%")
 SECTION = re.compile(
     r"(?im)^\s*(?:\d+[.)]\s*)?(grading|grade (?:breakdown|distribution|components?|weights?)|"
     r"evaluation|assessment|course requirements|requirements and grading|grading policy|"
@@ -24,7 +24,7 @@ SECTION = re.compile(
 LETTER = re.compile(r"^[A-DF][+-]?$")
 NOISE = re.compile(
     r"(?i)\b(below|less than|threshold|starts? with|or (?:above|higher|more)|if you|at least|minimum|"
-    r"sessions? during|everyone|total)\b|^[A-DF][+-]?\s")
+    r"sessions? during|everyone|total|worth|collectively)\b|^[A-DF][+-]?\s|^\d+\s*[ap]m\b")
 
 
 def _pct(match):
@@ -50,7 +50,7 @@ def inline_percents(text):
         label = re.sub(r"\s+", " ", m.group(1)).strip(" :-–(")
         label = re.sub(r"^(?:and|the|your|a|of|is|are|will|be|worth|weights?|comprises?)\s+", "", label,
                        flags=re.I)
-        if STOP.search(label) or len(label.split()) > 6:
+        if STOP.search(label) or len(label.split()) > 9:
             continue
         rows.append((label, _pct(m)))
     return rows
@@ -61,11 +61,12 @@ def clean_rows(rows):
     out, seen = [], set()
     for label, weight in rows:
         key = re.sub(r"\W+", " ", label.lower()).strip()
-        if (not key or LETTER.match(label.strip()) or NOISE.search(label) or key in seen or weight <= 0
-                or (len(label) > 18 and " " not in label)):
+        if (not key or len(re.findall(r"[A-Za-z]", label)) < 3
+                or LETTER.match(label.strip()) or NOISE.search(label) or key in seen or weight <= 0
+                or (len(label) > 18 and " " not in label and "/" not in label)):
             continue
         seen.add(key)
-        out.append((label.strip(), weight))
+        out.append((label.strip(" ,"), weight))
     return out
 
 
@@ -100,6 +101,15 @@ def points_table(text):
         if rows:
             return list(reversed(rows))
     return []
+
+
+POINTS_LINE = re.compile(r"(?im)^[\s•\-\*]*([A-Za-z][^\n\d]{2,70}?)[\s:\-–]*(\d{1,3})\s*points?\s*$")
+
+
+def labeled_points(text):
+    """'Final Project 26 points' lines; only trusted when the points add up to exactly 100."""
+    rows = clean_rows([(m.group(1).strip(), float(m.group(2))) for m in POINTS_LINE.finditer(text)])
+    return rows if abs(sum(w for _, w in rows) - 100) < 0.01 else []
 
 
 def table_percents(path):
@@ -139,7 +149,7 @@ def extract_grading(text, path=None):
         key = "section+nested" if nested else "section"
         if rows and (key not in cands or _distance(rows) < _distance(cands[key])):
             cands[key] = rows
-    extra = {"points": clean_rows(points_table(text))}
+    extra = {"points": clean_rows(points_table(text)), "points-100": labeled_points(text)}
     if path is not None:
         extra["table"] = table_percents(path)
     for name, rows in extra.items():
