@@ -46,6 +46,8 @@
     </div>
 
     <h2>Exams &amp; due dates</h2>
+    {% if not c.events %}<p class="hint warn">No exam or due dates were found. Some syllabi only give a weekly schedule or say
+       "see Canvas". Use <strong>+ Add date</strong> to enter them by hand.</p>{% endif %}
     <table class="grid" data-list="events">
       <thead><tr><th>Keep</th><th>Date</th><th>What</th><th>Type</th><th></th></tr></thead>
       <tbody>

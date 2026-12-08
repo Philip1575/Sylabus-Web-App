@@ -1,5 +1,7 @@
 # Syllabus Reader
 
+[![CI](https://github.com/Philip1575/Sylabus-Web-App/actions/workflows/ci.yml/badge.svg)](https://github.com/Philip1575/Sylabus-Web-App/actions/workflows/ci.yml)
+
 Drag and drop your course syllabi (PDF or Word) and get:
 
 1. **A dashboard** of every exam and due date across your courses, in date order.
@@ -8,7 +10,8 @@ Drag and drop your course syllabi (PDF or Word) and get:
    * *Assignments* (optional: skip it if you don't want the clutter)
 3. **Busy-week warnings** on the dashboard: weeks with 3+ deadlines or 2+ exams across all courses.
 4. **A review screen** where you can correct anything the reader got wrong. Grading weights in particular
-   are only detected correctly for roughly 40% of syllabi, so fixing them is part of the flow.
+   are read correctly for about two thirds of the 15 real syllabi we tested (the rest give no percentages
+   or use unusual layouts), so checking them is part of the flow.
 
 There is **no AI** in the parsing: it is plain Python (`pdfplumber`, `python-docx`, regular expressions and
 `dateparser`). Files are parsed from a temporary file that is deleted right away; nothing is stored on the server.
@@ -69,7 +72,7 @@ flask --app wsgi run --debug       # http://127.0.0.1:5000
 ## Test
 
 ```bash
-python -m pytest
+python -m pytest --cov=syllabus_reader --cov-report=term-missing
 ruff check .        # lint (also runs in CI)
 ```
 

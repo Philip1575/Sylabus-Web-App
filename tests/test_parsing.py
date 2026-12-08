@@ -103,3 +103,8 @@ def test_grading_from_points_that_total_100():
             "Final Project 26 points")
     rows, method, ok = extract_grading(text)
     assert ok and method == "points-100" and sum(w for _, w in rows) == 100
+
+
+def test_date_wrapped_onto_next_line_is_attached():
+    events = extract_events("Reflection paper is due\nWednesday, November 6th.\nOther text", 2024)
+    assert [(e["date"], e["kind"]) for e in events] == [("2024-11-06", "assignment")]

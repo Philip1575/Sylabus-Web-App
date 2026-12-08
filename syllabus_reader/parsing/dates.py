@@ -13,7 +13,7 @@ MONTHS = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Ju
 DATE = re.compile(
     rf"\b(\d{{1,2}}-{MONTHS}|{MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,\s*20\d{{2}})?|"
     rf"\d{{1,2}}/\d{{1,2}}(?:/\d{{2,4}})?)\b")
-HINT = re.compile(r"(?i)\b(due|exam|midterm|final|quiz|paper|assignment|project|presentation|deadline|"
+HINT = re.compile(r"(?i)\b(due(?=at|on|by|\b)|exam|midterm|final|quiz|paper|assignment|project|presentation|deadline|"
                   r"submit|homework|problem set|essay|test)\b")
 EXAM = re.compile(r"(?i)\b(exam|midterm|final exam|final|test)\b")
 TASK = re.compile(r"(?i)\b(due|paper|essay|problem set|quiz|project|homework|presentation|submit|assignment)\b")
@@ -64,10 +64,25 @@ def _title(line, raw_date):
     return title[:90] or "Untitled"
 
 
+def _join_wrapped_dates(lines):
+    """Re-attach a date that PDF text wrapping pushed onto its own short line.
+
+    'Reflection paper is due' followed by 'Wednesday, November 6th.' becomes one line.
+    """
+    out = []
+    for line in lines:
+        bare = DATE.search(line) and len(line.strip()) <= 40 and not HINT.search(line)
+        if bare and out and HINT.search(out[-1]) and not DATE.search(out[-1]):
+            out[-1] = f"{out[-1].rstrip()} {line.strip()}"
+        else:
+            out.append(line)
+    return out
+
+
 def extract_events(text, year):
     """Return a sorted list of {'date': 'YYYY-MM-DD', 'title', 'kind'} for dated, relevant lines."""
     seen, events = set(), []
-    for line in text.splitlines():
+    for line in _join_wrapped_dates(text.splitlines()):
         kind = classify(line) if HINT.search(line) and is_schedule_line(line) else None
         if not kind:
             continue
