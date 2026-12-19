@@ -18,7 +18,7 @@ There is **no AI** in the parsing: it is plain Python (`pdfplumber`, `python-doc
 
 Course project for OPAN 3244 (Georgetown, Fall 2026). Investigation notebook:
 [`investigation/Syllabus_Reader_Investigation.ipynb`](investigation/Syllabus_Reader_Investigation.ipynb).
-Architecture: [`docs/code-floor-plan.png`](docs/code-floor-plan.png).
+Architecture: [`docs/data-flow-diagram.png`](docs/data-flow-diagram.png).
 
 ## Screenshots
 
